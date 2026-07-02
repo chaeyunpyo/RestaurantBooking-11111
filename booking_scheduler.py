@@ -41,3 +41,6 @@ class BookingScheduler:
 
     def set_mail_sender(self, mail_sender):
         self.mail_sender = mail_sender
+
+    def set_sms_sneder(self, testable_sms_sender):
+        pass
