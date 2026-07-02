@@ -38,16 +38,16 @@ def booking_scheduler():
     return BookingScheduler(CAPACITY_PER_HOUR)
 
 @pytest.fixture
-def booking_scheduler_with_sms_mock():
+def booking_scheduler_with_sms_mock(mocker):
     booking_scheduler = BookingScheduler(CAPACITY_PER_HOUR)
-    testable_sms_sender = TestableSmsSender()
+    testable_sms_sender = mocker.Mock()
     booking_scheduler.set_sms_sender(testable_sms_sender)
     return booking_scheduler, testable_sms_sender
 
 @pytest.fixture
-def booking_scheduler_with_mail_mock():
+def booking_scheduler_with_mail_mock(mocker):
     booking_scheduler = BookingScheduler(CAPACITY_PER_HOUR)
-    testable_mail_sender = TestableMailSender()
+    testable_mail_sender = mocker.Mock()
     booking_scheduler.set_mail_sender(testable_mail_sender)
     return booking_scheduler, testable_mail_sender
 
@@ -58,7 +58,7 @@ def test_예약은_정시에만_가능하다_정시가_아닌경우_예약불가
         booking_scheduler.add_schedule(schedule)
 
 def test_예약은_정시에만_가능하다_정시인_경우_예약가능(booking_scheduler, customer):
-    schedule = Schedule(ON_THE_HOUR,UNDER_CAPACITY)
+    schedule = Schedule(ON_THE_HOUR,UNDER_CAPACITY,customer)
 
     booking_scheduler.add_schedule(schedule)
 
@@ -89,7 +89,7 @@ def test_예약완료시_SMS는_무조건_발송(booking_scheduler_with_sms_mock
 
     booking_scheduler.add_schedule(schedule)
 
-    assert sms_mock.send_called
+    assert sms_mock.send.assert_called()
 
 def test_이메일이_없는_경우에는_이메일_미발송(booking_scheduler_with_mail_mock, customer):
     booking_scheduler, mail_mock = booking_scheduler_with_mail_mock
@@ -97,7 +97,7 @@ def test_이메일이_없는_경우에는_이메일_미발송(booking_scheduler_
 
     booking_scheduler.add_schedule(schedule)
 
-    assert mail_mock.send_mail_count == 0
+    assert mail_mock.semd_mail.assert_not_called()
 
 def test_이메일이_있는_경우에는_이메일_발송(booking_scheduler_with_mail_mock, customer_with_mail):
     booking_scheduler, mail_mock = booking_scheduler_with_mail_mock
@@ -105,7 +105,7 @@ def test_이메일이_있는_경우에는_이메일_발송(booking_scheduler_wit
 
     booking_scheduler.add_schedule(schedule)
 
-    assert mail_mock.send_mail_count == 1
+    assert mail_mock.sned.assert_called_once()
 
 def test_현재날짜가_일요일인_경우_예약불가_예외처리(customer):
     booking_scheduler = TestableBookingScheduler(CAPACITY_PER_HOUR, "2021/03/28 17:00")
